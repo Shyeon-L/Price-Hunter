@@ -329,14 +329,10 @@
     { id: "bunjang", name: "번개장터", used: true, url: "https://m.bunjang.co.kr/search/products?q={q}", note: "번개페이·중고" }
   ];
 
-  const INITIAL_OFFERS = [
-    { id: "init-1", query: "미니산타모자", mall_id: "ssg", mall_name: "SSG", title: "1개 미니 산타모자 술병 산타모 크리스마스 데코용", price: 2975, is_used: false, shipping: "무료배송 (12/16 도착 예정)", url: "https://www.ssg.com/item/itemView.ssg?itemId=1000814794097&siteNo=6004&salestrNo=6005" },
-    { id: "init-2", query: "미니산타모자", mall_id: "ohouse", mall_name: "오늘의집", title: "오에스샵 크리스마스 미니 산타모자 (1개)", price: 3150, is_used: false, shipping: "150원 + 배송 3,000원 · 내일 도착", url: "https://store.ohou.se/goods/3134586" },
-    { id: "init-3", query: "미니산타모자", mall_id: "gmarket", mall_name: "지마켓", title: "미니 산타모자 장식 - 펠트 크리스마스 diy (낱개)", price: 3150, is_used: false, shipping: "150원 + 배송 3,000원 · 리스트 기준", url: "https://item.gmarket.co.kr/Item?goodscode=4614623588" },
-    { id: "init-4", query: "미니산타모자", mall_id: "coupang", mall_name: "쿠팡", title: "크리스마스 귀여운 미니산타모자 장식소품 (1개)", price: 3550, is_used: false, shipping: "550원 + 배송 3,000원 · 내일 도착", url: "https://www.coupang.com/vp/products/6885423435?itemId=16513536694&vendorItemId=83700828108" },
-    { id: "init-5", query: "미니산타모자", mall_id: "29cm", mall_name: "29CM", title: "펫플랜트 크리스마스 미니산타목도리 방울털모자", price: 4500, is_used: false, shipping: "1,000원 + 배송 3,500원", url: "https://www.29cm.co.kr/products/1831471" },
-    { id: "init-6", query: "미니산타모자", mall_id: "coupang", mall_name: "쿠팡", title: "파티공구 미니 산타 모자, 혼합색상, 30개", price: 6900, is_used: false, shipping: "무료배송 (개당 230원 · 재고 3개)", url: "https://www.coupang.com/vp/products/8485902879?itemId=24558977533&vendorItemId=91571219452" }
+  const INITIAL_OFFERS_FALLBACK = [
+    { id: "init-1", query: "미니산타모자", mall_id: "ssg", mall_name: "SSG", title: "1개 미니 산타모자 술병 산타모 크리스마스 데코용", price: 2975, is_used: false, shipping: "무료배송 (12/16 도착 예정)", url: "https://www.ssg.com/item/itemView.ssg?itemId=1000814794097&siteNo=6004&salestrNo=6005" }
   ];
+  let remoteOffers = [];
 
   const LS_USED = "ph_include_used";
   const LS_QUERY = "ph_current_query";
@@ -413,20 +409,46 @@
     });
   }
 
+  function buildAskText() {
+    const q = queryInput.value.trim() || "원하는 상품";
+    const cond = includeUsed ? "중고 포함" : "새상품만";
+    return "최저가 헌터에 '" + q + "' (" + cond + ") 최저가 채워줘";
+  }
+
+  async function copyAskText(btn) {
+    const txt = buildAskText();
+    try {
+      await navigator.clipboard.writeText(txt);
+      const prev = btn.textContent;
+      btn.textContent = "복사됐어요! 피클에 붙여넣기 해주세요";
+      setTimeout(() => { btn.textContent = prev; }, 2200);
+    } catch (e) {
+      btn.textContent = txt;
+    }
+  }
+
   function renderResults() {
     const q = queryInput.value.trim().toLowerCase();
-    let all = [...getUserMemos(), ...INITIAL_OFFERS];
+    const base = remoteOffers.length ? remoteOffers : INITIAL_OFFERS_FALLBACK;
+    let all = [...getUserMemos(), ...base];
     if (q) {
       const matched = all.filter(x => x.query.toLowerCase().includes(q));
-      if (matched.length) all = matched;
-      else all = [];
+      all = matched.length ? matched : [];
     }
     if (!includeUsed) all = all.filter(x => !x.is_used);
     all.sort((a, b) => a.price - b.price);
 
     if (!all.length) {
-      resultsList.innerHTML = '<div class="empty-box">저장된 비교 결과가 없어요.<br>위 쇼핑몰 타일을 눌러 바로 검색하거나, 아래 버튼으로 확인한 가격을 추가해 보세요.</div>';
+      const askTxt = escapeHtml(buildAskText());
+      resultsList.innerHTML =
+        '<div class="empty-box">' +
+          '<div style="margin-bottom:10px;">아직 비교표에 없는 상품이에요.</div>' +
+          '<button id="copyAskBtn" class="btn-primary" type="button" style="width:100%;max-width:340px;">🔍 달에게 최저가 채우기 요청 복사</button>' +
+          '<div style="margin-top:8px;font-size:11px;opacity:0.8;">"' + askTxt + '"</div>' +
+        '</div>';
       resultSummary.textContent = "0건";
+      const btn = document.getElementById("copyAskBtn");
+      if (btn) btn.addEventListener("click", () => copyAskText(btn));
       return;
     }
 
@@ -552,6 +574,22 @@
   renderMalls();
   renderChips();
   renderResults();
+  fetch("./offers.json?t=" + Date.now())
+    .then(r => r.ok ? r.json() : [])
+    .then(data => {
+      if (Array.isArray(data) && data.length) {
+        remoteOffers = data;
+        renderResults();
+        const queries = Array.from(new Set(data.map(x => x.query))).filter(Boolean);
+        if (queries.length) {
+          let list = [];
+          try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) {}
+          localStorage.setItem(LS_RECENTS, JSON.stringify(Array.from(new Set([...list, ...queries])).slice(0, 8)));
+          renderChips();
+        }
+      }
+    })
+    .catch(() => {});
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
