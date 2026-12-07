@@ -134,10 +134,16 @@
   }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex-shrink: 0; font-size: 12px; padding: 5px 10px; border-radius: 999px;
+    flex-shrink: 0; font-size: 12px; padding: 5px 8px 5px 10px; border-radius: 999px;
     background: var(--surface-sub); border: 1px solid var(--border);
-    color: var(--text-sub); cursor: pointer;
+    color: var(--text-sub); display: inline-flex; align-items: center; gap: 5px;
   }
+  .chip-label { cursor: pointer; }
+  .chip-del {
+    border: none; background: transparent; color: var(--text-sub);
+    font-size: 12px; line-height: 1; padding: 0 2px; cursor: pointer; opacity: 0.7;
+  }
+  .chip-del:hover { opacity: 1; }
 
   .section-head {
     display: flex; align-items: baseline; justify-content: space-between;
@@ -401,20 +407,40 @@
   }
 
   function renderChips() {
+    const raw = localStorage.getItem(LS_RECENTS);
     let list = [];
-    try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) {}
-    const merged = Array.from(new Set([...list, "미니산타모자"])).slice(0, 8);
+    if (raw === null) {
+      list = ["미니산타모자"];
+      localStorage.setItem(LS_RECENTS, JSON.stringify(list));
+    } else {
+      try { list = JSON.parse(raw || "[]"); } catch (e) { list = []; }
+    }
+    list = list.slice(0, 8);
     recentChips.innerHTML = "";
-    merged.forEach(q => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chip";
-      btn.textContent = q;
-      btn.addEventListener("click", () => {
+    list.forEach(q => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      const lbl = document.createElement("span");
+      lbl.className = "chip-label";
+      lbl.textContent = q;
+      lbl.addEventListener("click", () => {
         queryInput.value = q;
         applySearch();
       });
-      recentChips.appendChild(btn);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "chip-del";
+      del.textContent = "×";
+      del.title = "삭제";
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = list.filter(x => x !== q);
+        localStorage.setItem(LS_RECENTS, JSON.stringify(next));
+        renderChips();
+      });
+      chip.appendChild(lbl);
+      chip.appendChild(del);
+      recentChips.appendChild(chip);
     });
   }
 
