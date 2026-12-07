@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0d9488">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -312,7 +313,7 @@
 <script>
 (function() {
   const MALLS = [
-    { id: "coupang", name: "쿠팡", used: false, url: "https://www.coupang.com/np/search?component=&q={q}", note: "로켓/새상품" },
+    { id: "coupang", name: "쿠팡", used: false, url: "https://m.coupang.com/nm/search?q={q}", home: "https://m.coupang.com/", note: "로켓/새상품" },
     { id: "gmarket", name: "지마켓", used: false, url: "https://browse.gmarket.co.kr/search?keyword={q}", note: "오픈마켓" },
     { id: "welstory", name: "웰스토리", used: false, url: "https://www.welstorymall.com/", note: "임직원몰·로그인" },
     { id: "ssg", name: "SSG", used: false, url: "https://www.ssg.com/search.ssg?target=all&query={q}", note: "백화점·이마트" },
@@ -382,9 +383,9 @@
       const hidden = m.used && !includeUsed;
       const a = document.createElement("a");
       a.className = "mall-tile" + (m.used ? " used-mall" : "") + (hidden ? " hidden" : "");
-      a.href = q ? m.url.replace("{q}", q) : m.url.replace("{q}", "");
+      a.href = q ? m.url.replace("{q}", q) : (m.home || m.url.replace("{q}", ""));
       a.target = "_blank";
-      a.rel = "noopener noreferrer";
+      a.rel = "noreferrer noopener";
       const tag = m.used ? '<span class="mall-tag tag-used">중고</span>' : '';
       a.innerHTML = '<div class="mall-top"><span class="mall-name">' + escapeHtml(m.name) + '</span>' + tag + '</div>' +
                     '<div class="mall-note">' + escapeHtml(m.note) + '</div>';
@@ -434,7 +435,7 @@
       card.className = "offer-card" + (idx === 0 ? " best" : "");
       const condBadge = it.is_used ? '<span class="badge badge-used">중고</span>' : '<span class="badge badge-new">새상품</span>';
       const rankBadge = idx === 0 ? '<span class="badge badge-rank">최저가 1위</span>' : '<span class="badge badge-mall">' + (idx + 1) + '위</span>';
-      const linkHtml = it.url ? '<a class="link-btn" href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener noreferrer">열기</a>' : "";
+      const linkHtml = it.url ? '<a class="link-btn" href="' + escapeHtml(it.url) + '" target="_blank" rel="noreferrer noopener">열기</a>' : "";
       const isUserMemo = String(it.id).startsWith("memo-");
       const delHtml = isUserMemo ? '<button class="del-btn" data-id="' + escapeHtml(it.id) + '">✕</button>' : "";
 
