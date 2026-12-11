@@ -26,6 +26,8 @@
     --used: #d97706;
     --used-soft: #fef3c7;
     --used-text: #b45309;
+    --green: #059669;
+    --green-soft: #ecfdf5;
     --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
   }
   @media (prefers-color-scheme: dark) {
@@ -42,6 +44,8 @@
       --used: #fbbf24;
       --used-soft: rgba(251, 191, 36, 0.16);
       --used-text: #fcd34d;
+      --green: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.16);
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
   }
@@ -79,6 +83,12 @@
   @media (prefers-color-scheme: dark) { .brand-badge { color: #042f2e; } }
   h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
   .sub { font-size: 12px; color: var(--text-sub); }
+  .mode-badge {
+    font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    background: var(--surface-sub); border: 1px solid var(--border);
+    color: var(--text-sub); white-space: nowrap; cursor: pointer;
+  }
+  .mode-badge.live { background: var(--green-soft); border-color: var(--green); color: var(--green); }
 
   .search-card {
     background: var(--surface);
@@ -102,6 +112,7 @@
     font-weight: 700; font-size: 14px; font-family: inherit;
     cursor: pointer; white-space: nowrap;
   }
+  .btn-primary:disabled { opacity: 0.6; }
   @media (prefers-color-scheme: dark) { .btn-primary { color: #042f2e; } }
 
   .options-row {
@@ -133,12 +144,14 @@
     display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; scrollbar-width: none;
   }
   .chips::-webkit-scrollbar { display: none; }
+  .chips.presets { padding-top: 12px; }
   .chip {
     flex-shrink: 0; font-size: 12px; padding: 5px 8px 5px 10px; border-radius: 999px;
     background: var(--surface-sub); border: 1px solid var(--border);
     color: var(--text-sub); display: inline-flex; align-items: center; gap: 5px;
   }
   .chip-label { cursor: pointer; }
+  .chip .cat-tag { font-size: 10px; opacity: 0.75; }
   .chip-del {
     border: none; background: transparent; color: var(--text-sub);
     font-size: 12px; line-height: 1; padding: 0 2px; cursor: pointer; opacity: 0.7;
@@ -146,11 +159,22 @@
   .chip-del:hover { opacity: 1; }
 
   .section-head {
-    display: flex; align-items: baseline; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
     margin: 18px 0 10px;
   }
   .section-title { font-size: 15px; font-weight: 800; margin: 0; }
   .section-hint { font-size: 12px; color: var(--text-sub); }
+  .head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .sort-group { display: flex; gap: 4px; }
+  .sort-btn {
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-sub); font: inherit; font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .sort-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .sort-group.hidden { display: none; }
 
   .malls-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
@@ -182,6 +206,8 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: 11px; box-shadow: var(--shadow);
   }
+  .offer-card.clickable { cursor: pointer; }
+  .offer-card.clickable:active { transform: scale(0.995); }
   .offer-thumb {
     width: 60px; height: 60px; border-radius: 10px;
     background: var(--surface-sub); border: 1px solid var(--border);
@@ -200,18 +226,24 @@
   .badge-mall { background: var(--surface-sub); border: 1px solid var(--border); color: var(--text); }
   .badge-new { background: var(--accent-soft); color: var(--accent-text); }
   .badge-used { background: var(--used-soft); color: var(--used-text); }
+  .badge-unit {
+    background: var(--green-soft); color: var(--green);
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+  }
   .offer-title { font-size: 14px; font-weight: 600; }
-  .offer-meta { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .offer-meta { font-size: 12px; color: var(--text-sub); margin-top: 2px; display: flex; gap: 7px; flex-wrap: wrap; }
   .offer-right {
     text-align: right; flex-shrink: 0;
     display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
   }
   .price { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; font-weight: 800; }
+  .price.live { color: var(--accent); }
   .offer-actions { display: flex; gap: 6px; align-items: center; }
   .link-btn {
     display: inline-block; text-decoration: none; font-size: 12px; font-weight: 700;
     padding: 5px 11px; border-radius: 8px;
     background: var(--accent-soft); color: var(--accent-text);
+    border: none; font-family: inherit; cursor: pointer;
   }
   .del-btn { border: none; background: transparent; color: var(--text-sub); font-size: 12px; cursor: pointer; padding: 4px; }
 
@@ -220,6 +252,13 @@
     border-radius: 14px; padding: 20px 16px; text-align: center;
     color: var(--text-sub); font-size: 13px;
   }
+  .skeleton {
+    height: 86px; border-radius: 14px; background: var(--surface);
+    border: 1px solid var(--border); opacity: 0.65;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+  .sub-head { font-size: 13px; font-weight: 800; margin: 18px 0 8px; }
 
   .bottom-bar {
     position: fixed; left: 0; right: 0; bottom: 0;
@@ -243,6 +282,7 @@
     width: 100%; max-width: 520px; background: var(--surface);
     border-radius: 20px 20px 0 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
+    max-height: 86vh; overflow-y: auto;
   }
   @media (min-width: 640px) {
     .modal-backdrop { align-items: center; }
@@ -259,6 +299,44 @@
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
   .modal-actions button { flex: 1; }
   .status-msg { font-size: 12px; color: #ef4444; margin-top: 6px; min-height: 16px; }
+  .hint-text { font-size: 12px; color: var(--text-sub); margin: 0 0 10px; }
+
+  .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .detail-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .close-x {
+    border: 0; background: var(--surface-sub); color: var(--text);
+    width: 30px; height: 30px; border-radius: 50%; font-size: 15px;
+    cursor: pointer; flex: 0 0 30px;
+  }
+  .offer-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+  .offer-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px;
+    background: var(--bg);
+  }
+  .offer-row.best { border-color: var(--accent); background: var(--accent-soft); }
+  .offer-shop { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .best-tag { font-size: 11px; font-weight: 700; background: var(--accent); color: #fff; padding: 1px 6px; border-radius: 6px; }
+  @media (prefers-color-scheme: dark) { .best-tag { color: #042f2e; } }
+  .offer-sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .offer-total { text-align: right; }
+  .offer-total strong { display: block; font-size: 15px; font-weight: 800; }
+  .offer-total span { font-size: 11px; color: var(--text-sub); }
+  .go-btn {
+    text-decoration: none; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 12px; font-weight: 700; padding: 7px 10px;
+    border-radius: 8px; white-space: nowrap;
+  }
+  .offer-row.best .go-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .offer-row.best .go-btn { color: #042f2e; } }
+  .other-malls { border-top: 1px solid var(--border); padding-top: 12px; }
+  .other-title { font-size: 12px; font-weight: 600; color: var(--text-sub); margin-bottom: 8px; }
+  .mall-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .mall-link {
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-sub); color: var(--text); font-size: 13px; font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -268,9 +346,10 @@
       <div class="brand-badge">₩</div>
       <div>
         <h1>최저가 헌터</h1>
-        <div class="sub">12개 쇼핑몰 원클릭 검색 &amp; 가격 비교</div>
+        <div class="sub">12개 쇼핑몰 + 에누리 실시간 비교</div>
       </div>
     </div>
+    <button id="modeBadge" class="mode-badge" type="button" title="실시간 검색 설정">비교표 모드</button>
   </header>
 
   <section class="search-card">
@@ -287,14 +366,23 @@
       <span id="mallCountPill" class="mall-count-pill">12개 몰 전체</span>
     </div>
 
+    <div id="presetChips" class="chips presets"></div>
     <div id="recentChips" class="chips"></div>
   </section>
 
   <div class="section-head">
-    <h2 class="section-title">최저가 비교표</h2>
-    <span id="resultSummary" class="section-hint">가격 낮은 순</span>
+    <h2 class="section-title" id="listTitle">최저가 비교표</h2>
+    <div class="head-right">
+      <span id="resultSummary" class="section-hint">가격 낮은 순</span>
+      <div id="sortGroup" class="sort-group hidden">
+        <button type="button" class="sort-btn active" data-sort="popular">추천순</button>
+        <button type="button" class="sort-btn" data-sort="low_price">최저가순</button>
+        <button type="button" class="sort-btn" data-sort="review">리뷰순</button>
+      </div>
+    </div>
   </div>
   <div id="resultsList" class="results-list"></div>
+  <div id="memoResults"></div>
 
   <div class="section-head">
     <h2 class="section-title">12개 쇼핑몰 바로 검색</h2>
@@ -309,6 +397,19 @@
   </div>
 </div>
 
+<!-- 상품 상세: 몰별 배송비 포함 총액 -->
+<div id="detailModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="detail-head">
+      <h2 class="detail-title" id="detailTitle">상품</h2>
+      <button id="closeDetailBtn" class="close-x" type="button" aria-label="닫기">×</button>
+    </div>
+    <div id="detailBody" class="offer-list"></div>
+    <div id="detailMalls"></div>
+  </div>
+</div>
+
+<!-- 가격 메모 추가 -->
 <div id="memoModal" class="modal-backdrop">
   <div class="modal">
     <h2>가격 메모 추가</h2>
@@ -323,6 +424,26 @@
     <div class="modal-actions">
       <button id="closeMemoBtn" class="btn-secondary" type="button">취소</button>
       <button id="saveMemoBtn" class="btn-primary" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 실시간 검색 백엔드 설정 -->
+<div id="apiModal" class="modal-backdrop">
+  <div class="modal">
+    <h2>실시간 검색 설정</h2>
+    <p class="hint-text">
+      Render 같은 서버에 올린 최저가 헌터 주소를 넣으면 이 페이지에서도 에누리 실시간 검색을 써요.
+      비워 두면 GitHub Pages 기본 모드(저장된 비교표)로 동작해요.
+    </p>
+    <div class="field">
+      <label>백엔드 주소</label>
+      <input id="apiBaseInput" type="url" placeholder="https://price-hunter-xxxx.onrender.com">
+    </div>
+    <div id="apiErr" class="status-msg"></div>
+    <div class="modal-actions">
+      <button id="closeApiBtn" class="btn-secondary" type="button">취소</button>
+      <button id="saveApiBtn" class="btn-primary" type="button">연결 확인</button>
     </div>
   </div>
 </div>
@@ -344,6 +465,19 @@
     { id: "bunjang", name: "번개장터", used: true, url: "https://m.bunjang.co.kr/search/products?q={q}", note: "번개페이·중고" }
   ];
 
+  const PRESETS = [
+    { label: "생수 2L", cat: "식품" },
+    { label: "신라면", cat: "식품" },
+    { label: "햇반", cat: "식품" },
+    { label: "닭가슴살", cat: "식품" },
+    { label: "계란 30구", cat: "식품" },
+    { label: "우유 900ml", cat: "식품" },
+    { label: "물티슈", cat: "생필품" },
+    { label: "세탁세제", cat: "생필품" },
+    { label: "화장지 30롤", cat: "생필품" },
+    { label: "에어팟 프로", cat: "가전" }
+  ];
+
   const INITIAL_OFFERS_FALLBACK = [
     { id: "init-1", query: "미니산타모자", mall_id: "ssg", mall_name: "SSG", title: "1개 미니 산타모자 술병 산타모 크리스마스 데코용", price: 2975, is_used: false, shipping: "무료배송 (12/16 도착 예정)", url: "https://www.ssg.com/item/itemView.ssg?itemId=1000814794097&siteNo=6004&salestrNo=6005" }
   ];
@@ -353,9 +487,19 @@
   const LS_QUERY = "ph_current_query";
   const LS_RECENTS = "ph_recent_queries";
   const LS_MEMOS = "ph_user_memos";
+  const LS_API = "ph_api_base";
+  const LS_SORT = "ph_sort";
 
   let includeUsed = localStorage.getItem(LS_USED) !== "0";
   let currentQuery = localStorage.getItem(LS_QUERY) || "";
+  let currentSort = localStorage.getItem(LS_SORT) || "popular";
+
+  let apiBase = (localStorage.getItem(LS_API) || "").trim().replace(/\/+$/, "");
+  let liveMode = false;
+  let liveItems = [];
+  let liveLoading = false;
+  let liveError = "";
+  let lastLiveQuery = "";
 
   const queryInput = document.getElementById("queryInput");
   const searchBtn = document.getElementById("searchBtn");
@@ -363,15 +507,30 @@
   const usedSwitch = document.getElementById("usedSwitch");
   const mallCountPill = document.getElementById("mallCountPill");
   const recentChips = document.getElementById("recentChips");
+  const presetChips = document.getElementById("presetChips");
   const mallsGrid = document.getElementById("mallsGrid");
   const resultsList = document.getElementById("resultsList");
+  const memoResults = document.getElementById("memoResults");
   const resultSummary = document.getElementById("resultSummary");
+  const listTitle = document.getElementById("listTitle");
+  const sortGroup = document.getElementById("sortGroup");
+  const modeBadge = document.getElementById("modeBadge");
   const memoModal = document.getElementById("memoModal");
+  const detailModal = document.getElementById("detailModal");
+  const apiModal = document.getElementById("apiModal");
 
   if (currentQuery) queryInput.value = currentQuery;
 
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function won(n) {
+    return Number(n || 0).toLocaleString("ko-KR") + "원";
+  }
+
+  function apiUrl(path) {
+    return apiBase ? apiBase + path : "." + path;
   }
 
   function getUserMemos() {
@@ -383,6 +542,47 @@
     localStorage.setItem(LS_MEMOS, JSON.stringify(list));
   }
 
+  // ── 백엔드 감지 ────────────────────────────────────────────────
+  async function probeBase(base) {
+    try {
+      const res = await fetch((base ? base : ".") + "/api/health", { cache: "no-store" });
+      if (!res.ok) return false;
+      const data = await res.json();
+      return !!(data && data.ok);
+    } catch (e) { return false; }
+  }
+
+  async function detectBackend() {
+    const candidates = apiBase ? [apiBase, ""] : [""];
+    for (const base of candidates) {
+      if (await probeBase(base)) {
+        apiBase = base;
+        setLiveMode(true);
+        return true;
+      }
+    }
+    apiBase = "";
+    setLiveMode(false);
+    return false;
+  }
+
+  function setLiveMode(on) {
+    liveMode = on;
+    modeBadge.classList.toggle("live", on);
+    modeBadge.textContent = on ? "● 실시간 검색 ON" : "비교표 모드";
+    sortGroup.classList.toggle("hidden", !on);
+    listTitle.textContent = on ? "에누리 실시간 최저가" : "최저가 비교표";
+    if (!on) {
+      liveItems = [];
+      liveError = "";
+      lastLiveQuery = "";
+      renderStaticResults();
+    } else if (!lastLiveQuery) {
+      renderLive();
+    }
+  }
+
+  // ── 공통 렌더 ──────────────────────────────────────────────────
   function renderToggle() {
     usedSwitch.classList.toggle("on", includeUsed);
     usedToggle.setAttribute("aria-checked", includeUsed ? "true" : "false");
@@ -406,6 +606,22 @@
     });
   }
 
+  function renderPresets() {
+    presetChips.innerHTML = "";
+    PRESETS.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.style.cursor = "pointer";
+      b.innerHTML = '<span class="chip-label">' + escapeHtml(p.label) + '</span><span class="cat-tag">' + escapeHtml(p.cat) + '</span>';
+      b.addEventListener("click", () => {
+        queryInput.value = p.label;
+        applySearch();
+      });
+      presetChips.appendChild(b);
+    });
+  }
+
   function renderChips() {
     const raw = localStorage.getItem(LS_RECENTS);
     let list = [];
@@ -417,6 +633,7 @@
     }
     list = list.slice(0, 8);
     recentChips.innerHTML = "";
+    if (!list.length) return;
     list.forEach(q => {
       const chip = document.createElement("span");
       chip.className = "chip";
@@ -462,33 +679,145 @@
     }
   }
 
-  function renderResults() {
+  function emptyAskHtml() {
+    return '<div class="empty-box">' +
+      '<div style="margin-bottom:10px;">아직 비교표에 없는 상품이에요.</div>' +
+      '<button id="copyAskBtn" class="btn-primary" type="button" style="width:100%;max-width:340px;">🔍 달에게 최저가 채우기 요청 복사</button>' +
+      '<div style="margin-top:8px;font-size:11px;opacity:0.8;">&quot;' + escapeHtml(buildAskText()) + '&quot;</div>' +
+      '</div>';
+  }
+
+  function bindCopyAsk() {
+    const btn = document.getElementById("copyAskBtn");
+    if (btn) btn.addEventListener("click", () => copyAskText(btn));
+  }
+
+  function thumbHtml(image, bs) {
+    if (!image) return '<div class="offer-thumb">🛍️</div>';
+    const src = bs ? apiBase + "/api/img?url=" + encodeURIComponent(image) : image;
+    return '<div class="offer-thumb"><img src="' + escapeHtml(src) + '" alt="" loading="lazy" onerror="this.parentElement.textContent=\'🛍️\'"></div>';
+  }
+
+  // ── 실시간 결과 ────────────────────────────────────────────────
+  function renderLive() {
+    if (liveLoading) {
+      resultSummary.textContent = "검색 중...";
+      resultsList.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+      memoResults.innerHTML = "";
+      return;
+    }
+    if (!lastLiveQuery) {
+      resultSummary.textContent = "실시간 검색";
+      resultsList.innerHTML = '<div class="empty-box">상품명을 입력하고 <b>검색</b>을 누르면 에누리에서 지금 최저가를 찾아요.</div>';
+      renderStaticResults(true);
+      return;
+    }
+    if (liveError) {
+      resultSummary.textContent = "검색 오류";
+      resultsList.innerHTML = '<div class="empty-box"><div style="margin-bottom:8px;">실시간 검색이 잠시 안 돼요 (에누리 응답 없음).</div>' +
+        '<div style="font-size:11px;opacity:0.8;">' + escapeHtml(liveError) + '</div></div>';
+      renderStaticResults(true);
+      return;
+    }
+    if (!liveItems.length) {
+      resultSummary.textContent = "0건";
+      resultsList.innerHTML = '<div class="empty-box"><div style="margin-bottom:8px;">에누리 실시간 검색에 결과가 없어요.</div>' +
+        '<div style="font-size:11px;opacity:0.85;">다른 키워드로 검색해 보세요.</div></div>';
+      renderStaticResults(true);
+      return;
+    }
+
+    const sortLabel = currentSort === "low_price" ? "최저가순" : (currentSort === "review" ? "리뷰순" : "추천순");
+    resultSummary.textContent = '"' + lastLiveQuery + '" ' + liveItems.length + "건 · " + sortLabel;
+    resultsList.innerHTML = "";
+    liveItems.forEach((it, idx) => {
+      const card = document.createElement("div");
+      card.className = "offer-card clickable" + (idx === 0 ? " best" : "");
+      const rank = idx === 0 ? '<span class="badge badge-rank">최저가 1위</span>'
+                             : '<span class="badge badge-mall">' + (idx + 1) + '위</span>';
+      const offerTxt = it.offerCount ? "판매처 " + Number(it.offerCount).toLocaleString("ko-KR") + "곳" : "";
+      const rateTxt = it.rating ? "★ " + it.rating + " (" + Number(it.reviewCount || 0).toLocaleString("ko-KR") + ")" : "";
+      const unitBadge = it.unitPrice ? '<span class="badge-unit">' + escapeHtml(it.unitPrice) + '</span>' : "";
+      card.innerHTML =
+        thumbHtml(it.image, true) +
+        '<div class="offer-left">' +
+          '<div class="offer-badges">' + rank + '<span class="badge badge-new">새상품</span>' + unitBadge + '</div>' +
+          '<div class="offer-title">' + escapeHtml(it.name) + '</div>' +
+          '<div class="offer-meta">' + (offerTxt ? '<span>' + offerTxt + '</span>' : '') + (rateTxt ? '<span>' + rateTxt + '</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="offer-right">' +
+          '<div class="price live">' + won(it.price) + '</div>' +
+          '<div class="offer-actions"><button class="link-btn" type="button">몰별 비교</button></div>' +
+        '</div>';
+      card.addEventListener("click", () => openDetail(it));
+      resultsList.appendChild(card);
+    });
+    if (includeUsed) {
+      const note = document.createElement("div");
+      note.className = "section-hint";
+      note.style.marginTop = "4px";
+      note.textContent = "에누리 실시간은 새상품만 비교해요. 중고는 아래 몰 바로 검색에서 확인하세요.";
+      resultsList.appendChild(note);
+    }
+    renderMemos();
+  }
+
+  function renderMemos() {
+    const q = (queryInput.value.trim() || lastLiveQuery).toLowerCase();
+    const memos = getUserMemos().filter(m => !q || String(m.query).toLowerCase().includes(q));
+    if (!memos.length) { memoResults.innerHTML = ""; return; }
+    memoResults.innerHTML = '<div class="sub-head">직접 추가한 가격</div>' +
+      '<div class="results-list" id="memoList"></div>';
+    const list = document.getElementById("memoList");
+    memos.sort((a, b) => a.price - b.price).forEach(m => {
+      const card = document.createElement("div");
+      card.className = "offer-card";
+      card.innerHTML =
+        '<div class="offer-left">' +
+          '<div class="offer-badges"><span class="badge badge-mall">' + escapeHtml(m.mall_name) + '</span>' +
+          (m.is_used ? '<span class="badge badge-used">중고</span>' : '<span class="badge badge-new">새상품</span>') + '</div>' +
+          '<div class="offer-title">' + escapeHtml(m.title) + '</div>' +
+          '<div class="offer-meta">' + escapeHtml(m.shipping || m.query) + '</div>' +
+        '</div>' +
+        '<div class="offer-right">' +
+          '<div class="price">' + won(m.price) + '</div>' +
+          '<div class="offer-actions">' + (m.url ? '<a class="link-btn" href="' + escapeHtml(m.url) + '" target="_blank" rel="noreferrer noopener">열기</a>' : '') +
+          '<button class="del-btn" type="button" title="삭제">✕</button></div>' +
+        '</div>';
+      card.querySelector(".del-btn").addEventListener("click", () => {
+        saveUserMemos(getUserMemos().filter(x => x.id !== m.id));
+        renderMemos();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  // ── 정적(offers.json) 결과 ────────────────────────────────────
+  function renderStaticResults(asSecondary) {
+    const target = asSecondary ? memoResults : resultsList;
+    if (!asSecondary) memoResults.innerHTML = "";
     const q = queryInput.value.trim().toLowerCase();
     const base = remoteOffers.length ? remoteOffers : INITIAL_OFFERS_FALLBACK;
     let all = [...getUserMemos(), ...base];
     if (q) {
-      const matched = all.filter(x => x.query.toLowerCase().includes(q));
-      all = matched.length ? matched : [];
+      const matched = all.filter(x => String(x.query).toLowerCase().includes(q));
+      all = matched;
     }
     if (!includeUsed) all = all.filter(x => !x.is_used);
     all.sort((a, b) => a.price - b.price);
 
     if (!all.length) {
-      const askTxt = escapeHtml(buildAskText());
-      resultsList.innerHTML =
-        '<div class="empty-box">' +
-          '<div style="margin-bottom:10px;">아직 비교표에 없는 상품이에요.</div>' +
-          '<button id="copyAskBtn" class="btn-primary" type="button" style="width:100%;max-width:340px;">🔍 달에게 최저가 채우기 요청 복사</button>' +
-          '<div style="margin-top:8px;font-size:11px;opacity:0.8;">"' + askTxt + '"</div>' +
-        '</div>';
+      if (asSecondary) { target.innerHTML = ""; return; }
+      target.innerHTML = emptyAskHtml();
       resultSummary.textContent = "0건";
-      const btn = document.getElementById("copyAskBtn");
-      if (btn) btn.addEventListener("click", () => copyAskText(btn));
+      bindCopyAsk();
       return;
     }
-
-    resultSummary.textContent = all.length + "건 · 가격 낮은 순";
-    resultsList.innerHTML = "";
+    if (!asSecondary) resultSummary.textContent = all.length + "건 · 가격 낮은 순";
+    target.innerHTML = asSecondary ? '<div class="sub-head">저장된 비교표 (offers.json)</div>' : "";
+    const list = document.createElement("div");
+    list.className = "results-list";
+    target.appendChild(list);
     all.forEach((it, idx) => {
       const card = document.createElement("div");
       card.className = "offer-card" + (idx === 0 ? " best" : "");
@@ -497,31 +826,86 @@
       const linkHtml = it.url ? '<a class="link-btn" href="' + escapeHtml(it.url) + '" target="_blank" rel="noreferrer noopener">열기</a>' : "";
       const isUserMemo = String(it.id).startsWith("memo-");
       const delHtml = isUserMemo ? '<button class="del-btn" data-id="' + escapeHtml(it.id) + '">✕</button>' : "";
-
-      const thumbHtml = it.image
-        ? '<div class="offer-thumb"><img src="' + escapeHtml(it.image) + '" alt="" loading="lazy" onerror="this.parentElement.textContent=\'🛍️\'"></div>'
-        : '<div class="offer-thumb">🛍️</div>';
-
       card.innerHTML =
-        thumbHtml +
+        thumbHtml(it.image, false) +
         '<div class="offer-left">' +
           '<div class="offer-badges">' + rankBadge + '<span class="badge badge-mall">' + escapeHtml(it.mall_name) + '</span>' + condBadge + '</div>' +
           '<div class="offer-title">' + escapeHtml(it.title) + '</div>' +
           '<div class="offer-meta">' + escapeHtml(it.shipping || it.query) + '</div>' +
         '</div>' +
         '<div class="offer-right">' +
-          '<div class="price">' + Number(it.price).toLocaleString("ko-KR") + '원</div>' +
+          '<div class="price">' + won(it.price) + '</div>' +
           '<div class="offer-actions">' + linkHtml + delHtml + '</div>' +
         '</div>';
-
       if (isUserMemo) {
         card.querySelector(".del-btn").addEventListener("click", () => {
           saveUserMemos(getUserMemos().filter(x => x.id !== it.id));
-          renderResults();
+          renderStaticResults(asSecondary);
         });
       }
-      resultsList.appendChild(card);
+      list.appendChild(card);
     });
+  }
+
+  // ── 상세(몰별 총액) ──────────────────────────────────────────
+  async function openDetail(item) {
+    document.getElementById("detailTitle").textContent = item.name || "상품";
+    const body = document.getElementById("detailBody");
+    body.innerHTML = '<div class="skeleton" style="height:64px"></div><div class="skeleton" style="height:64px"></div>';
+    document.querySelector("#detailModal .modal").scrollTop = 0;
+    detailModal.classList.add("open");
+
+    const qEnc = encodeURIComponent(item.name || "");
+    document.getElementById("detailMalls").innerHTML =
+      '<div class="other-malls"><div class="other-title">다른 몰에서 직접 확인</div><div class="mall-links">' +
+        '<a class="mall-link" href="https://search.shopping.naver.com/search/all?query=' + qEnc + '" target="_blank" rel="noreferrer noopener">네이버 쇼핑</a>' +
+        '<a class="mall-link" href="https://m.coupang.com/nm/search?q=' + qEnc + '" target="_blank" rel="noreferrer noopener">쿠팡</a>' +
+        '<a class="mall-link" href="https://www.ssg.com/search.ssg?target=all&query=' + qEnc + '" target="_blank" rel="noreferrer noopener">SSG</a>' +
+        '<a class="mall-link" href="https://browse.gmarket.co.kr/search?keyword=' + qEnc + '" target="_blank" rel="noreferrer noopener">지마켓</a>' +
+      '</div></div>';
+
+    try {
+      const res = await fetch(apiUrl("/api/detail/" + encodeURIComponent(item.sku)), { cache: "no-store" });
+      const data = await res.json();
+      const offers = data.offers || [];
+      if (!offers.length) {
+        body.innerHTML = '<div class="empty-box" style="padding:16px;margin:0;">몰별 가격을 불러오지 못했어요. 아래 몰 바로가기를 눌러 확인해 주세요.</div>';
+        return;
+      }
+      body.innerHTML = offers.map((o, idx) => (
+        '<div class="offer-row' + (idx === 0 ? " best" : "") + '">' +
+          '<div><div class="offer-shop">' + escapeHtml(o.shop) + (idx === 0 ? '<span class="best-tag">배송포함 최저</span>' : '') + '</div>' +
+          '<div class="offer-sub">상품 ' + won(o.price) + ' · 배송 ' + escapeHtml(o.deliveryText) + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">' +
+            '<div class="offer-total"><strong>' + won(o.total) + '</strong><span>총액</span></div>' +
+            '<a class="go-btn" href="' + escapeHtml(o.link) + '" target="_blank" rel="noreferrer noopener">이동</a>' +
+          '</div>' +
+        '</div>'
+      )).join("");
+    } catch (e) {
+      body.innerHTML = '<div class="empty-box" style="padding:16px;margin:0;">몰별 가격을 불러오지 못했어요.</div>';
+    }
+  }
+
+  // ── 검색 실행 ─────────────────────────────────────────────────
+  async function runLiveSearch(q) {
+    if (!liveMode) return;
+    lastLiveQuery = q;
+    liveLoading = true;
+    liveError = "";
+    renderLive();
+    try {
+      const res = await fetch(apiUrl("/api/search?q=" + encodeURIComponent(q) + "&sort=" + encodeURIComponent(currentSort)), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (data.error) throw new Error(String(data.error).slice(0, 120));
+      liveItems = data.items || [];
+    } catch (e) {
+      liveItems = [];
+      liveError = e && e.message ? e.message : "network error";
+    }
+    liveLoading = false;
+    renderLive();
   }
 
   function applySearch() {
@@ -529,13 +913,18 @@
     localStorage.setItem(LS_QUERY, q);
     if (q) {
       let list = [];
-      try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) {}
+      try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) { list = []; }
       list = [q, ...list.filter(x => x !== q)].slice(0, 8);
       localStorage.setItem(LS_RECENTS, JSON.stringify(list));
     }
     renderMalls();
     renderChips();
-    renderResults();
+    if (liveMode) {
+      if (q) runLiveSearch(q);
+      else { liveItems = []; lastLiveQuery = ""; renderLive(); }
+    } else {
+      renderStaticResults();
+    }
   }
 
   usedToggle.addEventListener("click", () => {
@@ -543,17 +932,34 @@
     localStorage.setItem(LS_USED, includeUsed ? "1" : "0");
     renderToggle();
     renderMalls();
-    renderResults();
+    if (liveMode) renderLive(); else renderStaticResults();
   });
 
   searchBtn.addEventListener("click", applySearch);
   queryInput.addEventListener("input", () => {
     localStorage.setItem(LS_QUERY, queryInput.value.trim());
     renderMalls();
-    renderResults();
+    if (!liveMode) renderStaticResults();
   });
   queryInput.addEventListener("keydown", e => { if (e.key === "Enter") applySearch(); });
 
+  document.querySelectorAll(".sort-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSort = btn.dataset.sort;
+      localStorage.setItem(LS_SORT, currentSort);
+      if (liveMode && lastLiveQuery) runLiveSearch(lastLiveQuery);
+    });
+  });
+  document.querySelectorAll(".sort-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.sort === currentSort);
+  });
+
+  document.getElementById("closeDetailBtn").addEventListener("click", () => detailModal.classList.remove("open"));
+  detailModal.addEventListener("click", e => { if (e.target === detailModal) detailModal.classList.remove("open"); });
+
+  // ── 가격 메모 ────────────────────────────────────────────────
   const mMall = document.getElementById("mMall");
   MALLS.forEach(m => {
     const opt = document.createElement("option");
@@ -610,26 +1016,81 @@
     applySearch();
   });
 
+  // ── 백엔드 설정 ───────────────────────────────────────────────
+  function openApiModal() {
+    document.getElementById("apiBaseInput").value = apiBase;
+    document.getElementById("apiErr").textContent = "";
+    apiModal.classList.add("open");
+  }
+  modeBadge.addEventListener("click", openApiModal);
+  document.getElementById("closeApiBtn").addEventListener("click", () => apiModal.classList.remove("open"));
+  apiModal.addEventListener("click", e => { if (e.target === apiModal) apiModal.classList.remove("open"); });
+
+  document.getElementById("saveApiBtn").addEventListener("click", async () => {
+    const val = document.getElementById("apiBaseInput").value.trim().replace(/\/+$/, "");
+    const errEl = document.getElementById("apiErr");
+    const btn = document.getElementById("saveApiBtn");
+    errEl.textContent = "";
+    if (val && !/^https?:\/\//.test(val)) {
+      errEl.textContent = "http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.";
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "확인 중...";
+    const ok = await probeBase(val);
+    btn.disabled = false;
+    btn.textContent = "연결 확인";
+    if (!ok) {
+      if (val) {
+        errEl.textContent = "연결되지 않았어요. 주소를 확인해 주세요.";
+        return;
+      }
+      // 빈 값 = 이 페이지 주소의 API(있으면)로 되돌림
+      apiBase = "";
+      localStorage.removeItem(LS_API);
+      setLiveMode(await probeBase(""));
+      apiModal.classList.remove("open");
+      if (queryInput.value.trim()) applySearch();
+      return;
+    }
+    apiBase = val;
+    if (val) localStorage.setItem(LS_API, val);
+    else localStorage.removeItem(LS_API);
+    setLiveMode(true);
+    apiModal.classList.remove("open");
+    if (queryInput.value.trim()) applySearch();
+    else renderLive();
+  });
+
+  // ── 부팅 ─────────────────────────────────────────────────────
   renderToggle();
+  renderPresets();
   renderMalls();
   renderChips();
-  renderResults();
+  renderStaticResults();
+
   fetch("./offers.json?t=" + Date.now())
     .then(r => r.ok ? r.json() : [])
     .then(data => {
       if (Array.isArray(data) && data.length) {
         remoteOffers = data;
-        renderResults();
+        if (!liveMode) renderStaticResults();
+        else if (!queryInput.value.trim()) renderStaticResults(true);
         const queries = Array.from(new Set(data.map(x => x.query))).filter(Boolean);
         if (queries.length) {
           let list = [];
-          try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) {}
+          try { list = JSON.parse(localStorage.getItem(LS_RECENTS) || "[]"); } catch (e) { list = []; }
           localStorage.setItem(LS_RECENTS, JSON.stringify(Array.from(new Set([...list, ...queries])).slice(0, 8)));
           renderChips();
         }
       }
     })
     .catch(() => {});
+
+  detectBackend().then(ok => {
+    if (ok && queryInput.value.trim()) applySearch();
+  });
+
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
